@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+*/ Single-page app: /recipe/:id must load index.html, React Router does the rest */
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
