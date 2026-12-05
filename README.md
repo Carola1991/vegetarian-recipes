@@ -1,6 +1,6 @@
 # Grandma's Vegetarian Recipe Book
 
-**Link to the online application:** 
+**Link to the online application:** https://app.netlify.com/projects/vegetarian-recipes-2026
 
 A **React** website to search **vegetarian recipes only** through the [Spoonacular API](reference https://spoonacular.com/food-api/docs). 
 The app is a recipe book opened at its index: suggestions appear while typing, pressing "Search"  scrolls the index and **highlights** matches, and picking one makes the book **flip its pages** to the recipe.
@@ -17,6 +17,7 @@ The app is a recipe book opened at its index: suggestions appear while typing, p
 React 18 · Vite · React Router · Axios · Hooks · Context API
 
 ### Structure
+```
 ├─ src/                       source code of the React app
 │  ├─ main.jsx                entry point: mounts React, the Router and the Context provider
 │  ├─ App.jsx                 routes (React Router): index "/" and recipe "/recipe/:id"
@@ -44,6 +45,7 @@ React 18 · Vite · React Router · Axios · Hooks · Context API
 ├─ .env.example               template for the key (SPOONACULAR_API_KEY), without a real value
 ├─ .gitignore                 files git must ignore (.env, node_modules, dist, .netlify)
 ├─ README.md                  instructions 
+```
 
 ### Getting started
 1. `npm install`
