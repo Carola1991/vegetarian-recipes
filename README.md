@@ -1,6 +1,6 @@
 # Grandma's Vegetarian Recipe Book
 
-**Link to the online application:** https://app.netlify.com/projects/vegetarian-recipes-2026
+**Link to the online application:** https://vegetarian-recipes-2026.netlify.app
 
 A **React** website to search **vegetarian recipes only** through the [Spoonacular API](reference https://spoonacular.com/food-api/docs). 
 The app is a recipe book opened at its index: suggestions appear while typing, pressing "Search"  scrolls the index and **highlights** matches, and picking one makes the book **flip its pages** to the recipe.
