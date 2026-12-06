@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { useRecipes, PAGE_SIZE } from '../RecipeContext.jsx';
+import { useSearch, PAGE_SIZE } from '../SearchContext.jsx';
 
 export default function IndexPages() {
-  const { results, total, page, query, loading, error, selectedId } = useRecipes();
+  const { results, total, page, query, loading, error, selectedId } = useSearch();
   const { openRecipe, turnPage, markRow } = useOutletContext();
   const firstHit = useRef(null);
   const selRow = useRef(null);
@@ -16,7 +16,7 @@ export default function IndexPages() {
   /* Scroll the index to the first matching recipe */
   useEffect(() => { firstHit.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [results]);
 
-  /* The red bookmark slides under the page of the selected recipe (back to the centre if it is not on this spread) */
+  /* The red bookmark slides under the page of the selected recipe */
   useEffect(() => {
     markRow(selRow.current);
     return () => markRow(null);
@@ -26,7 +26,7 @@ export default function IndexPages() {
   if (error) return <div className="page solo">{error}</div>;
   if (!results.length) return <div className="page solo">No vegetarian recipes found. Try another word.</div>;
 
-  const spreads = Math.min(Math.ceil(total / PAGE_SIZE), 45); /* the API allows offsets up to 900 */
+  const spreads = Math.min(Math.ceil(total / PAGE_SIZE), 45); // the API allows offsets up to 900
   const half = Math.ceil(results.length / 2);
   const start = page * PAGE_SIZE;
 

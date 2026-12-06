@@ -1,25 +1,24 @@
-import { useCallback, useRef, useState } from 'react';
-import { Outlet, useNavigate, Link } from 'react-router-dom';
+import { Suspense, useCallback, useRef, useState } from 'react';
+import { Outlet, useLocation, useNavigate, Link } from 'react-router-dom';
 import SearchBar from './SearchBar.jsx';
 import Decor from './Decor.jsx';
 import Favorites from './Favorites.jsx';
-import { useRecipes } from '../RecipeContext.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
+import useFlip from '../hooks/useFlip.js';
+import { useSearch } from '../SearchContext.jsx';
 
 export default function Book() {
-  const [leaves, setLeaves] = useState(0);
-  const [mark, setMark] = useState(null); /* bookmark position when the selected recipe is on the visible index spread */
+  const [mark, setMark] = useState(null); 
   const bookRef = useRef(null);
   const navigate = useNavigate();
-  const { search, goPage, select } = useRecipes();
+  const { pathname, search } = useLocation();
+  const { goPage, select } = useSearch();
+  const [leaves, flip] = useFlip();
 
-  /* flip n pages, then run an optional callback */
-  const flip = (n, done) => {
-    setLeaves(n);
-    setTimeout(() => { setLeaves(0); done?.(); }, 350 + n * 300);
-  };
-  const openRecipe = (id) => { select(id); flip(3, () => navigate(`/recipe/${id}`)); };
+  /* the search string travels with the recipe URL, so "back" returns to the same index page */
+  const openRecipe = (id) => { select(id); flip(3, () => navigate(`/recipe/${id}${search}`)); };
   const turnPage = (p) => { goPage(p); flip(1); };
-  const runSearch = (q) => { navigate('/'); search(q); };
+  const runSearch = (q) => navigate({ pathname: '/', search: q ? `?${new URLSearchParams({ q })}` : '' });
 
   /* the bookmark slides under the page that holds the selected recipe */
   const markRow = useCallback((el) => {
@@ -33,14 +32,18 @@ export default function Book() {
   return (
     <main className="desk">
       <header className="top">
-        <Link to="/" className="logo" onClick={() => search('')}>Grandma's Recipe Book</Link>
+        <Link to="/" className="logo">Grandma's Recipe Book</Link>
         <SearchBar onSearch={runSearch} />
       </header>
       <div className="stage">
         <Decor />
         <div className="cover">
           <section className="book" ref={bookRef}>
-            <Outlet context={{ openRecipe, turnPage, markRow }} />
+            <ErrorBoundary key={pathname}>
+              <Suspense fallback={<div className="page solo">Opening the page…</div>}>
+                <Outlet context={{ openRecipe, turnPage, markRow }} />
+              </Suspense>
+            </ErrorBoundary>
             <div className="ribbon" style={mark || undefined} aria-hidden="true" />
             {leaves > 0 && (
               <div className="leaves" aria-hidden="true">

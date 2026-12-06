@@ -1,21 +1,30 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { getRecipe } from '../api.js';
-import { useRecipes } from '../RecipeContext.jsx';
+import { useParams, useLocation, Link } from 'react-router-dom';
+import { getRecipe, isCanceled } from '../api.js';
+import { useSearch } from '../SearchContext.jsx';
+import { useFavorites } from '../FavoritesContext.jsx';
 
 export default function RecipePages() {
   const { id } = useParams();
-  const { favorites, toggleFavorite, select } = useRecipes();
+  const { search } = useLocation();
+  const { select } = useSearch();
+  const { favorites, toggleFavorite } = useFavorites();
   const [r, setR] = useState(null);
   const [err, setErr] = useState('');
+  const back = { pathname: '/', search }; /* returns to the same index page */
 
   useEffect(() => {
     select(Number(id)); /* keeps the bookmark on this recipe */
-    setR(null); setErr('');
-    getRecipe(id).then(setR).catch(() => setErr('Recipe not found.'));
+    const ctrl = new AbortController();
+    setR(null);
+    setErr('');
+    getRecipe(id, { signal: ctrl.signal })
+      .then(setR)
+      .catch((e) => { if (!isCanceled(e)) setErr('Recipe not found.'); });
+    return () => ctrl.abort(); /* a slow answer for an old recipe is discarded */
   }, [id, select]);
 
-  if (err) return <div className="page solo">{err} <Link to="/">Back to the index</Link></div>;
+  if (err) return <div className="page solo">{err} <Link to={back}>Back to the index</Link></div>;
   if (!r) return <div className="page solo">Opening the page…</div>;
 
   const isFav = favorites.some((f) => f.id === r.id);
@@ -24,7 +33,7 @@ export default function RecipePages() {
   return (
     <>
       <div className="page">
-        <Link to="/" className="back">← Back to the index</Link>
+        <Link to={back} className="back">← Back to the index</Link>
         <div className="titlebar">
           <h2>{r.title}</h2>
           <button className={`star${isFav ? ' on' : ''}`} onClick={() => toggleFavorite(r)}
@@ -35,7 +44,8 @@ export default function RecipePages() {
         <img src={r.image} alt={r.title} />
         <p className="meta">⏱ {r.readyInMinutes} min · 🍽 {r.servings} servings</p>
         <h3>Ingredients</h3>
-        <ul>{r.extendedIngredients.map((x, i) => <li key={i}>{x.original}</li>)}</ul>
+        {/* Spoonacular sometimes repeats ingredient ids, so the key includes the position */}
+        <ul>{(r.extendedIngredients ?? []).map((x, i) => <li key={`${x.id}-${i}`}>{x.original}</li>)}</ul>
       </div>
       <div className="page">
         <h3>Instructions</h3>

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useRecipes } from '../RecipeContext.jsx';
+import { useFavorites } from '../FavoritesContext.jsx';
 
 /* Pot-with-lid button (bottom right): shows how many favourites there are and lists them */
 export default function Favorites({ onOpen }) {
-  const { favorites, toggleFavorite } = useRecipes();
+  const { favorites, toggleFavorite } = useFavorites();
   const [open, setOpen] = useState(false);
 
   return (
@@ -25,7 +25,7 @@ export default function Favorites({ onOpen }) {
           )}
         </div>
       )}
-      <button className="pot" onClick={() => setOpen(!open)} aria-expanded={open}
+      <button className="pot" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         aria-label={`Favourite recipes: ${favorites.length}`}>
         <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
           <circle cx="32" cy="9" r="4.5" fill="#7a2f1b" />

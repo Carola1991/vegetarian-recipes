@@ -21,12 +21,18 @@ React 18 · Vite · React Router · Axios · Hooks · Context API
 ├─ src/                       source code of the React app
 │  ├─ main.jsx                entry point: mounts React, the Router and the Context provider
 │  ├─ App.jsx                 routes (React Router): index "/" and recipe "/recipe/:id"
-│  ├─ api.js                  Axios calls to our own /api functions (search and detail)
-│  ├─ RecipeContext.jsx       global state (Context API): results, pagination, favourites, selected recipe
+│  ├─ api.js                  Axios calls to our own /api functions (search and detail), with request cancellation
+│  ├─ SearchContext.jsx       search state (Context API)
+│  ├─ FavoritesContext.jsx    favourite recipes state (Context API), saved in the browser
 │  ├─ styles.css              all styles: book, pages, post-its, pot, responsive rules
+│  ├─ hooks/                    reusable custom hooks
+│  │  ├─ useDebounce.js         waits until the user stops typing before returning the value (search suggestions)
+│  │  ├─ useLocalStorage.js     useState that keeps its value in localStorage (favourites)
+│  │  └─ useFlip.js             page-flip animation: cancels the previous timer, so only the last click wins
 │  └─ components/
 │     ├─ Book.jsx             book layout, header, page-flip animation, red bookmark
 │     ├─ Decor.jsx            decorations only: side sheets, post-its, index card
+│     ├─ ErrorBoundary.jsx    catches rendering errors 
 │     ├─ Favorites.jsx        pot icon with counter and list of favourite recipes
 │     ├─ SearchBar.jsx        search field + live vegetarian suggestions
 │     ├─ IndexPages.jsx       paginated index with highlighting of the results
